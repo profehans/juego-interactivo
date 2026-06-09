@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioLab Interactivo - Microorganismos</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #090d16;
+            overflow-x: hidden;
+        }
+        .tech-title {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        /* Glassmorphism custom classes */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.5);
+        }
+        .glass-card-active {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(99, 102, 241, 0.8);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+        /* Animations */
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+        .pulse-glow {
+            animation: pulse-glow 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur-md sticky top-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-indigo-600/20 border border-indigo-500/30 rounded-xl">
+                    <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tech-title tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-400 to-emerald-400">
+                        MICRO-EXPLORA VR
+                    </h1>
+                    <p class="text-xs text-slate-400">Módulo Científico 6° Año Básico</p>
+                </div>
+            </div>
+
+            <!-- Scoreboard & Navigation -->
+            <div class="flex items-center gap-4 flex-wrap justify-center">
+                <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg text-sm">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                    <span class="text-slate-400 text-xs">Bio-Puntos:</span>
+                    <span id="global-score" class="font-bold text-emerald-400 font-mono">0</span>
+                </div>
+                <nav class="flex items-center gap-1 bg-slate-900/80 p-1 border border-slate-800 rounded-xl">
+                    <button onclick="switchTab('hub')" id="btn-hub" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all duration-300 bg-indigo-600 text-white">
+                        Inicio
+                    </button>
+                    <button onclick="switchTab('games')" id="btn-games" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 transition-all duration-300">
+                        Videojuegos
+                    </button>
+                    <button onclick="switchTab('evaluation')" id="btn-evaluation" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 transition-all duration-300">
+                        Desafíos
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center">
+        
+        <!-- SECTION 1: HUB/BIENVENIDA -->
+        <section id="sec-hub" class="tab-content block">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center py-6">
+                <!-- Left text -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs px-3 py-1 rounded-full uppercase tracking-wider font-semibold">
+                        🔬 Laboratorio Virtual Interactivo
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-extrabold tech-title leading-tight">
+                        Viaja al asombroso e invisible <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">Mundo Microbiano</span>
+                    </h2>
+                    <p class="text-slate-300 text-base md:text-lg leading-relaxed">
+                        ¿Sabías que estás rodeado de trillones de seres vivos tan pequeños que no puedes ver a simple vista? Algunos causan enfermedades, pero la gran mayoría son héroes invisibles que nos ayudan a fabricar alimentos, medicamentos y a limpiar nuestro planeta.
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-2">
+                        <button onclick="switchTab('games')" class="px-6 py-3 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white font-semibold rounded-xl transition shadow-lg shadow-indigo-500/20 flex items-center gap-2">
+                            <span>Iniciar Misión de Juegos</span>
+                            <i data-lucide="play" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="switchTab('evaluation')" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-xl border border-slate-700 transition flex items-center gap-2">
+                            <span>Ir a Evaluaciones</span>
+                            <i data-lucide="award" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right visual / Interactive guide -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="relative w-full max-w-sm aspect-square glass-card rounded-3xl p-6 flex flex-col justify-between overflow-hidden group border-indigo-500/30">
+                        <div class="absolute -top-12 -left-12 w-32 h-32 bg-indigo-500/20 rounded-full blur-2xl group-hover:bg-indigo-500/30 transition-all duration-500"></div>
+                        <div class="absolute -bottom-12 -right-12 w-32 h-32 bg-cyan-500/20 rounded-full blur-2xl group-hover:bg-cyan-500/30 transition-all duration-500"></div>
+                        
+                        <div class="relative z-10 flex items-center justify-between">
+                            <span class="text-xs font-mono text-slate-400 uppercase">Muestra #019-B</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 uppercase">Bacteriófago Activo</span>
+                        </div>
+                        
+                        <!-- Animated SVG Virus -->
+                        <div class="relative z-10 my-6 flex justify-center items-center h-48">
+                            <svg class="w-36 h-36 pulse-glow text-cyan-400 drop-shadow-[0_0_15px_rgba(34,211,238,0.4)]" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+                                <!-- Bacteriophage body -->
+                                <polygon points="50,15 65,25 65,45 50,55 35,45 35,25" stroke-width="2.5" class="stroke-cyan-400" />
+                                <line x1="50" y1="55" x2="50" y2="75" stroke-width="3" />
+                                <circle cx="50" cy="75" r="3" fill="currentColor" />
+                                <!-- Legs -->
+                                <path d="M47 75 L30 90 L20 88" stroke-width="2" />
+                                <path d="M53 75 L70 90 L80 88" stroke-width="2" />
+                                <path d="M48 75 L35 85 L32 95" stroke-width="2" />
+                                <path d="M52 75 L65 85 L68 95" stroke-width="2" />
+                                <!-- Inner DNA -->
+                                <path d="M45 23 Q50 20 55 25 T45 35 T55 45" stroke-width="1.5" class="stroke-indigo-400" />
+                            </svg>
+                        </div>
+
+                        <div class="relative z-10 text-center">
+                            <h4 class="font-bold text-lg text-slate-200">Los Virus</h4>
+                            <p class="text-xs text-slate-400 mt-1">No son considerados células verdaderas. Necesitan invadir otras células para reproducirse.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MICROORGANISM OVERVIEW CARDS -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 py-8 border-t border-slate-900 mt-8">
+                <div class="glass-card p-5 rounded-2xl border-emerald-500/20 hover:border-emerald-500/40 transition duration-300">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mb-4">
+                        <span class="text-xl">🧫</span>
+                    </div>
+                    <h3 class="font-bold text-lg text-emerald-400">Bacterias</h3>
+                    <p class="text-sm text-slate-300 mt-2">Son organismos unicelulares procariontes (sin núcleo). Hay bacterias excelentes como los <i>Lactobacillus</i> en el yogur, y patógenas que causan enfermedades.</p>
+                </div>
+                <div class="glass-card p-5 rounded-2xl border-cyan-500/20 hover:border-cyan-500/40 transition duration-300">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center mb-4">
+                        <span class="text-xl">🍄</span>
+                    </div>
+                    <h3 class="font-bold text-lg text-cyan-400">Hongos Unicelulares</h3>
+                    <p class="text-sm text-slate-300 mt-2">Las levaduras son hongos unicelulares (eucariontes) claves en la industria alimentaria para fermentar el pan, pizzas y pasteles. ¡Súper deliciosos!</p>
+                </div>
+                <div class="glass-card p-5 rounded-2xl border-purple-500/20 hover:border-purple-500/40 transition duration-300">
+                    <div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center mb-4">
+                        <span class="text-xl">💧</span>
+                    </div>
+                    <h3 class="font-bold text-lg text-purple-400">Protozoos</h3>
+                    <p class="text-sm text-slate-300 mt-2">Organismos eucariontes que viven en agua o zonas húmedas. Un ejemplo clásico es la Ameba, que se mueve extendiendo partes de su cuerpo para alimentarse.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: VIDEOJUEGOS SELECTOR Y PANTALLAS -->
+        <section id="sec-games" class="tab-content hidden">
+            <!-- Game selector bar -->
+            <div class="flex flex-col md:flex-row gap-4 mb-6 items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-bold tech-title">Sala de Simulación Microbiana</h2>
+                    <p class="text-sm text-slate-400">Elige un videojuego para aprender interactivamente.</p>
+                </div>
+                <div class="grid grid-cols-3 gap-2 w-full md:w-auto">
+                    <button onclick="selectGame('mario')" id="btn-g-mario" class="game-sel-btn py-2 px-4 rounded-xl text-xs font-semibold border transition duration-300 flex flex-col sm:flex-row items-center justify-center gap-2 glass-card border-indigo-500 text-indigo-400">
+                        <span>🧬</span><span>Micro-Salto</span>
+                    </button>
+                    <button onclick="selectGame('snake')" id="btn-g-snake" class="game-sel-btn py-2 px-4 rounded-xl text-xs font-semibold border transition duration-300 flex flex-col sm:flex-row items-center justify-center gap-2 glass-card text-slate-400 hover:text-slate-200">
+                        <span>🦠</span><span>Fagocitosis</span>
+                    </button>
+                    <button onclick="selectGame('shooter')" id="btn-g-shooter" class="game-sel-btn py-2 px-4 rounded-xl text-xs font-semibold border transition duration-300 flex flex-col sm:flex-row items-center justify-center gap-2 glass-card text-slate-400 hover:text-slate-200">
+                        <span>🛡️</span><span>Bio-Defensa</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- GAME VIEWPORT -->
+            <div class="glass-card rounded-3xl overflow-hidden relative border-slate-700/60 shadow-2xl flex flex-col min-h-[550px]">
+                
+                <!-- GAME 1: MICRO-SALTO (PLATFORMER RUNNER) -->
+                <div id="game-container-mario" class="game-view flex flex-col md:flex-row flex-grow">
+                    <!-- Left: Canvas Area -->
+                    <div class="relative flex-grow bg-slate-950 flex flex-col items-center justify-center p-4 min-h-[350px]">
+                        <canvas id="canvas-mario" width="700" height="350" class="max-w-full bg-slate-900 rounded-xl border border-slate-800 shadow-inner"></canvas>
+                        <!-- Mobile Tap Trigger -->
+                        <button id="tap-mario-btn" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer md:hidden"></button>
+                        
+                        <!-- UI Overlay -->
+                        <div id="mario-start-screen" class="absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center text-center p-6">
+                            <span class="text-4xl mb-2">🧬</span>
+                            <h3 class="text-2xl font-bold tech-title text-indigo-400">Micro-Salto</h3>
+                            <p class="text-sm text-slate-300 max-w-md mt-2 mb-6">
+                                Eres un <b>Glóbulo Blanco</b> (Linfocito). Salta sobre los virus patógenos (como la Influenza) para esquivarlos y recolecta las moléculas de oxígeno para ganar puntos.
+                            </p>
+                            <button onclick="startMarioGame()" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 font-semibold rounded-xl text-sm transition">
+                                Iniciar Simulación
+                            </button>
+                            <span class="text-xs text-slate-500 mt-4 hidden md:block">Presiona ESPACIO, flecha ARRIBA o haz click para saltar</span>
+                            <span class="text-xs text-slate-500 mt-4 md:hidden">Toca cualquier parte de la pantalla para saltar</span>
+                        </div>
+                    </div>
+                    <!-- Right: Info Panel -->
+                    <div class="w-full md:w-80 border-t md:border-t-0 md:border-l border-slate-800 p-6 flex flex-col justify-between bg-slate-900/40">
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded text-[10px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-bold uppercase">Misión #1</span>
+                                <span class="text-xs text-slate-400">Estilo Mario</span>
+                            </div>
+                            <h4 class="font-bold text-lg text-slate-200">Defensores de la Sangre</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                Los glóbulos blancos patrullan nuestro torrente sanguíneo buscando agentes extraños. En este juego, debes esquivar los virus que flotan libremente. ¡El contacto directo puede debilitar tu sistema inmunológico!
+                            </p>
+                            <div class="space-y-2 pt-2">
+                                <div class="flex items-center justify-between text-xs border-b border-slate-800 pb-2">
+                                    <span class="text-slate-400">Puntaje local:</span>
+                                    <span id="mario-score" class="font-bold text-indigo-400 font-mono">0</span>
+                                </div>
+                                <div class="flex items-center justify-between text-xs border-b border-slate-800 pb-2">
+                                    <span class="text-slate-400">Moléculas obtenidas:</span>
+                                    <span id="mario-collected" class="font-bold text-emerald-400 font-mono">0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-indigo-950/40 border border-indigo-500/20 p-3 rounded-xl mt-4">
+                            <span class="text-xs font-semibold text-indigo-300 block mb-1">💡 Sabías que...</span>
+                            <p class="text-[11px] text-slate-400 leading-normal">Los virus no tienen metabolismo propio, por eso no pueden reproducirse sin infectar primero una célula hospedera viva.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GAME 2: FAGOCITOSIS (SNAKE) -->
+                <div id="game-container-snake" class="game-view hidden flex-col md:flex-row flex-grow">
+                    <!-- Left: Canvas Area -->
+                    <div class="relative flex-grow bg-slate-950 flex flex-col items-center justify-center p-4 min-h-[350px]">
+                        <canvas id="canvas-snake" width="400" height="400" class="max-w-full bg-slate-900 rounded-xl border border-slate-800 shadow-inner"></canvas>
+                        
+                        <!-- Snake touch controls overlay (for mobile) -->
+                        <div class="grid grid-cols-3 gap-1 w-32 mt-2 md:hidden z-10">
+                            <div></div>
+                            <button onclick="pressSnakeKey('ArrowUp')" class="p-3 bg-slate-800 rounded-lg text-center flex justify-center"><i data-lucide="chevron-up" class="w-4 h-4 text-cyan-400"></i></button>
+                            <div></div>
+                            <button onclick="pressSnakeKey('ArrowLeft')" class="p-3 bg-slate-800 rounded-lg text-center flex justify-center"><i data-lucide="chevron-left" class="w-4 h-4 text-cyan-400"></i></button>
+                            <button class="p-3 bg-slate-800/40 rounded-lg text-center flex justify-center"><i data-lucide="circle" class="w-4 h-4 text-slate-600"></i></button>
+                            <button onclick="pressSnakeKey('ArrowRight')" class="p-3 bg-slate-800 rounded-lg text-center flex justify-center"><i data-lucide="chevron-right" class="w-4 h-4 text-cyan-400"></i></button>
+                            <div></div>
+                            <button onclick="pressSnakeKey('ArrowDown')" class="p-3 bg-slate-800 rounded-lg text-center flex justify-center"><i data-lucide="chevron-down" class="w-4 h-4 text-cyan-400"></i></button>
+                            <div></div>
+                        </div>
+
+                        <!-- UI Overlay -->
+                        <div id="snake-start-screen" class="absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center text-center p-6">
+                            <span class="text-4xl mb-2">🦠</span>
+                            <h3 class="text-2xl font-bold tech-title text-cyan-400">Fagocitosis de la Ameba</h3>
+                            <p class="text-sm text-slate-300 max-w-md mt-2 mb-6">
+                                Conduce a la <b>Ameba</b> para fagocitar (comer) las bacterias benéficas (verdes) y crecer. ¡Evita comer las toxinas ácidas (rojas) o morder tus propios pseudópodos!
+                            </p>
+                            <button onclick="startSnakeGame()" class="px-6 py-2.5 bg-cyan-600 hover:bg-cyan-500 font-semibold rounded-xl text-sm transition">
+                                Iniciar Simulación
+                            </button>
+                            <span class="text-xs text-slate-500 mt-4 hidden md:block">Usa las teclas de flechas (↑, ↓, ←, →) de tu teclado para moverte</span>
+                            <span class="text-xs text-slate-500 mt-4 md:hidden">Usa los botones direccionales que aparecerán debajo del juego</span>
+                        </div>
+                    </div>
+                    <!-- Right: Info Panel -->
+                    <div class="w-full md:w-80 border-t md:border-t-0 md:border-l border-slate-800 p-6 flex flex-col justify-between bg-slate-900/40">
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded text-[10px] bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-bold uppercase">Misión #2</span>
+                                <span class="text-xs text-slate-400">Estilo Serpentera</span>
+                            </div>
+                            <h4 class="font-bold text-lg text-slate-200">El Proceso de Fagocitosis</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                Ciertos microorganismos unicelulares (eucariontes) como las amebas envuelven sus presas usando prolongaciones de su membrana llamadas <b>pseudópodos</b> ("falsos pies"). Esto se conoce como fagocitosis.
+                            </p>
+                            <div class="space-y-2 pt-2">
+                                <div class="flex items-center justify-between text-xs border-b border-slate-800 pb-2">
+                                    <span class="text-slate-400">Puntaje local:</span>
+                                    <span id="snake-score" class="font-bold text-cyan-400 font-mono">0</span>
+                                </div>
+                                <div class="flex items-center justify-between text-xs border-b border-slate-800 pb-2">
+                                    <span class="text-slate-400">Nutrientes asimilados:</span>
+                                    <span id="snake-length" class="font-bold text-emerald-400 font-mono">1</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-cyan-950/40 border border-cyan-500/20 p-3 rounded-xl mt-4">
+                            <span class="text-xs font-semibold text-cyan-300 block mb-1">💡 Sabías que...</span>
+                            <p class="text-[11px] text-slate-400 leading-normal">La fagocitosis también es el mecanismo que usan nuestras propias células inmunes para eliminar bacterias invasoras en nuestro cuerpo.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GAME 3: BIO-DEFENSA (SHOOTER) -->
+                <div id="game-container-shooter" class="game-view hidden flex-col md:flex-row flex-grow">
+                    <!-- Left: Canvas Area -->
+                    <div class="relative flex-grow bg-slate-950 flex flex-col items-center justify-center p-4 min-h-[400px]">
+                        <canvas id="canvas-shooter" width="600" height="400" class="max-w-full bg-slate-900 rounded-xl border border-slate-800 shadow-inner"></canvas>
+                        
+                        <!-- UI Overlay -->
+                        <div id="shooter-start-screen" class="absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center text-center p-6">
+                            <span class="text-4xl mb-2">🛡️</span>
+                            <h3 class="text-2xl font-bold tech-title text-purple-400">Bio-Defensa de Anticuerpos</h3>
+                            <p class="text-sm text-slate-300 max-w-md mt-2 mb-6">
+                                Pilotea un <b>Anticuerpo protector</b> en forma de "Y". Lanza proteínas protectoras contra los virus invasores que descienden antes de que destruyan tu célula hospedera.
+                            </p>
+                            <button onclick="startShooterGame()" class="px-6 py-2.5 bg-purple-600 hover:bg-purple-500 font-semibold rounded-xl text-sm transition">
+                                Iniciar Simulación
+                            </button>
+                            <span class="text-xs text-slate-500 mt-4 hidden md:block">Usa las teclas de Flechas (Izquierda / Derecha) o desliza el dedo en móviles. Dispara automáticamente.</span>
+                            <span class="text-xs text-slate-500 mt-4 md:hidden">Arrastra para mover tu anticuerpo a la izquierda o derecha</span>
+                        </div>
+                    </div>
+                    <!-- Right: Info Panel -->
+                    <div class="w-full md:w-80 border-t md:border-t-0 md:border-l border-slate-800 p-6 flex flex-col justify-between bg-slate-900/40">
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded text-[10px] bg-purple-500/10 text-purple-400 border border-purple-500/20 font-bold uppercase">Misión #3</span>
+                                <span class="text-xs text-slate-400">Estilo Aviones</span>
+                            </div>
+                            <h4 class="font-bold text-lg text-slate-200">Anticuerpos al Ataque</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                Los anticuerpos son proteínas especializadas fabricadas por nuestro sistema inmunológico. Tienen forma de "Y" y se acoplan a los antígenos (superficie externa de los virus) para marcarlos y neutralizarlos.
+                            </p>
+                            <div class="space-y-2 pt-2">
+                                <div class="flex items-center justify-between text-xs border-b border-slate-800 pb-2">
+                                    <span class="text-slate-400">Puntaje local:</span>
+                                    <span id="shooter-score" class="font-bold text-purple-400 font-mono">0</span>
+                                </div>
+                                <div class="flex items-center justify-between text-xs border-b border-slate-800 pb-2">
+                                    <span class="text-slate-400">Virus neutralizados:</span>
+                                    <span id="shooter-kills" class="font-bold text-rose-400 font-mono">0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-purple-950/40 border border-purple-500/20 p-3 rounded-xl mt-4">
+                            <span class="text-xs font-semibold text-purple-300 block mb-1">💡 Sabías que...</span>
+                            <p class="text-[11px] text-slate-400 leading-normal">Las vacunas contienen virus debilitados o fragmentos de ellos para enseñarle a tu cuerpo a fabricar estos anticuerpos con anticipación.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 3: EVALUACIÓN (CUESTIONARIO Y TÉRMINOS PAREADOS) -->
+        <section id="sec-evaluation" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 py-4">
+                
+                <!-- Left half: TÉRMINOS PAREADOS (INTERACTIVE CONNECTOR) -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="glass-card p-6 rounded-3xl border-slate-800 flex flex-col h-full justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xl font-bold tech-title text-indigo-400 flex items-center gap-2">
+                                    <span>🔗</span> Términos Pareados
+                                </h3>
+                                <span class="text-xs bg-slate-800 px-2.5 py-1 rounded-full text-slate-400">Científico Conectado</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mb-6 leading-relaxed">
+                                Relaciona el microorganismo o concepto de la columna izquierda con su definición o aplicación correcta en la derecha. Haz click en un término y luego en su pareja.
+                            </p>
+
+                            <!-- Columns Container -->
+                            <div class="grid grid-cols-2 gap-4" id="match-game-container">
+                                <!-- Col 1: Conceptos -->
+                                <div class="flex flex-col gap-3" id="match-col-left">
+                                    <!-- Dynamic Render -->
+                                </div>
+                                <!-- Col 2: Definiciones -->
+                                <div class="flex flex-col gap-3" id="match-col-right">
+                                    <!-- Dynamic Render -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between">
+                            <button onclick="resetMatchGame()" class="px-4 py-2 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-xl border border-slate-700 transition">
+                                Reiniciar Términos
+                            </button>
+                            <span id="match-status-msg" class="text-xs font-semibold text-slate-400">Selecciona un elemento para empezar</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right half: CUESTIONARIO (TRIVIA) -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="glass-card p-6 rounded-3xl border-slate-800 flex flex-col h-full justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xl font-bold tech-title text-emerald-400 flex items-center gap-2">
+                                    <span>⚡</span> Trivia Microscópica
+                                </h3>
+                                <span class="text-xs bg-slate-800 px-2.5 py-1 rounded-full text-slate-400" id="quiz-progress">Pregunta 1 de 5</span>
+                            </div>
+                            
+                            <!-- Question Block -->
+                            <div id="quiz-block" class="space-y-6 mt-4">
+                                <div class="bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
+                                    <h4 id="quiz-question-text" class="text-base font-semibold text-slate-200 leading-snug">
+                                        Cargando pregunta de biotecnología...
+                                    </h4>
+                                </div>
+
+                                <!-- Options List -->
+                                <div class="grid grid-cols-1 gap-3" id="quiz-options-container">
+                                    <!-- Dynamic Render -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Feedback Box -->
+                        <div id="quiz-feedback" class="hidden mt-4 p-3 rounded-xl text-xs flex items-start gap-2">
+                            <!-- Populated on choice -->
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between">
+                            <span class="text-xs font-mono text-slate-400">Total Quiz: <span id="quiz-accumulated" class="text-emerald-400 font-bold">0</span> pts</span>
+                            <button onclick="nextQuizQuestion()" id="quiz-next-btn" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 font-semibold rounded-xl text-xs transition text-white hidden">
+                                Siguiente Pregunta
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-900 bg-slate-950 px-6 py-6 mt-8">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <p>© 2026 BioLab Virtual. Diseñado según el programa curricular de Ciencias Naturales de 6° Año Básico.</p>
+            <div class="flex gap-4">
+                <span>Temas: Bacterias, Hongos, Virus, Alimentos, Salud.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- IN-GAME ALERT CUSTOM CONTAINER -->
+    <div id="alert-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm hidden px-4">
+        <div class="glass-card p-6 rounded-3xl max-w-sm w-full border-slate-700 text-center space-y-4">
+            <div class="w-12 h-12 bg-indigo-500/10 border border-indigo-500/30 rounded-2xl flex items-center justify-center mx-auto">
+                <span id="alert-icon" class="text-2xl">🏆</span>
+            </div>
+            <h4 id="alert-title" class="text-xl font-bold tech-title">¡Excelente Trabajo!</h4>
+            <p id="alert-message" class="text-sm text-slate-400 leading-normal">Has completado el desafío biológico con éxito.</p>
+            <button onclick="closeAlert()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 font-semibold rounded-xl text-sm transition text-white">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN INTERACTIVE APP SCRIPT -->
+    <script>
+        // GLOBAL BIO-POINTS TRACKER
+        let globalPoints = 0;
+        function addPoints(pts) {
+            globalPoints += pts;
+            document.getElementById('global-score').innerText = globalPoints;
+        }
+
+        // TABS NAVIGATION SYSTEM
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('block');
+            });
+            // Show requested tab
+            document.getElementById(`sec-${tabName}`).classList.remove('hidden');
+            document.getElementById(`sec-${tabName}`).classList.add('block');
+
+            // Reset navigation button active states
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = "nav-btn px-4 py-1.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 transition-all duration-300";
+            });
+            document.getElementById(`btn-${tabName}`).className = "nav-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all duration-300 bg-indigo-600 text-white";
+
+            // Trigger initialization or pause for games depending on state
+            if (tabName !== 'games') {
+                stopAllGames();
+            }
+        }
+
+        function stopAllGames() {
+            marioPlaying = false;
+            snakePlaying = false;
+            shooterPlaying = false;
+        }
+
+        // GAME PANEL SELECTOR
+        function selectGame(gameId) {
+            stopAllGames();
+            
+            // Hide all game containers
+            document.querySelectorAll('.game-view').forEach(view => {
+                view.classList.add('hidden');
+                view.classList.remove('flex');
+            });
+            // Show selected
+            document.getElementById(`game-container-${gameId}`).classList.remove('hidden');
+            document.getElementById(`game-container-${gameId}`).classList.add('flex');
+
+            // Reset selector buttons styling
+            document.querySelectorAll('.game-sel-btn').forEach(btn => {
+                btn.className = "game-sel-btn py-2 px-4 rounded-xl text-xs font-semibold border transition duration-300 flex flex-col sm:flex-row items-center justify-center gap-2 glass-card text-slate-400 hover:text-slate-200";
+            });
+            let themeColor = gameId === 'mario' ? 'indigo' : (gameId === 'snake' ? 'cyan' : 'purple');
+            document.getElementById(`btn-g-${gameId}`).className = `game-sel-btn py-2 px-4 rounded-xl text-xs font-semibold border transition duration-300 flex flex-col sm:flex-row items-center justify-center gap-2 glass-card border-${themeColor}-500 text-${themeColor}-400`;
+
+            // Display start screens
+            document.getElementById('mario-start-screen').style.display = 'flex';
+            document.getElementById('snake-start-screen').style.display = 'flex';
+            document.getElementById('shooter-start-screen').style.display = 'flex';
+        }
+
+        // CUSTOM MODAL ALERTS (No native alert allowed)
+        function showCustomAlert(title, message, icon) {
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-message').innerText = message;
+            document.getElementById('alert-icon').innerText = icon || '🔬';
+            document.getElementById('alert-modal').classList.remove('hidden');
+        }
+        function closeAlert() {
+            document.getElementById('alert-modal').classList.add('hidden');
+        }
+
+
+        // ==========================================================
+        // GAME 1: MICRO-SALTO (PLATFORMER RUNNER)
+        // ==========================================================
+        const canvasMario = document.getElementById('canvas-mario');
+        const ctxMario = canvasMario.getContext('2d');
+        let marioPlaying = false;
+        let marioScore = 0;
+        let marioCollected = 0;
+        let marioAnimationId;
+
+        // Player (White blood cell)
+        let player = {
+            x: 80,
+            y: 200,
+            radius: 20,
+            vy: 0,
+            gravity: 0.6,
+            jumpStrength: -11.5,
+            isGrounded: false,
+            pulse: 0
+        };
+
+        // Entities
+        let viruses = [];
+        let nutrients = [];
+        let gameSpeed = 5;
+        let spawnTimer = 0;
+
+        function startMarioGame() {
+            document.getElementById('mario-start-screen').style.display = 'none';
+            marioPlaying = true;
+            marioScore = 0;
+            marioCollected = 0;
+            gameSpeed = 5;
+            spawnTimer = 0;
+            viruses = [];
+            nutrients = [];
+            player.y = 200;
+            player.vy = 0;
+            updateMarioScores();
+            
+            // Loop start
+            if (marioAnimationId) cancelAnimationFrame(marioAnimationId);
+            gameLoopMario();
+        }
+
+        // Handle Controls
+        window.addEventListener('keydown', (e) => {
+            if (!marioPlaying) return;
+            if (e.code === 'Space' || e.code === 'ArrowUp') {
+                e.preventDefault();
+                marioJump();
+            }
+        });
+        document.getElementById('tap-mario-btn').addEventListener('click', () => {
+            if (marioPlaying) marioJump();
+        });
+        canvasMario.addEventListener('mousedown', () => {
+            if (marioPlaying) marioJump();
+        });
+
+        function marioJump() {
+            if (player.isGrounded) {
+                player.vy = player.jumpStrength;
+                player.isGrounded = false;
+            }
+        }
+
+        function updateMarioScores() {
+            document.getElementById('mario-score').innerText = Math.floor(marioScore);
+            document.getElementById('mario-collected').innerText = marioCollected;
+        }
+
+        function gameLoopMario() {
+            if (!marioPlaying) return;
+
+            // Update Physics
+            player.vy += player.gravity;
+            player.y += player.vy;
+            player.pulse += 0.1;
+
+            // Ground collision (Platform is simulated at y=300)
+            const groundY = 280;
+            if (player.y >= groundY) {
+                player.y = groundY;
+                player.vy = 0;
+                player.isGrounded = true;
+            }
+
+            // Spawn Obstacles & Nutrients
+            spawnTimer++;
+            if (spawnTimer % 90 === 0) {
+                // Spawn pathogenic virus
+                viruses.push({
+                    x: canvasMario.width + 50,
+                    y: groundY + (Math.random() > 0.5 ? -40 : 0),
+                    radius: 18,
+                    type: Math.random() > 0.5 ? 'Influenza' : 'COVID'
+                });
+            }
+
+            if (spawnTimer % 140 === 0) {
+                // Spawn Oxygen / nutrient (Floating high)
+                nutrients.push({
+                    x: canvasMario.width + 50,
+                    y: groundY - 60 - Math.random() * 80,
+                    radius: 12,
+                    collected: false
+                });
+            }
+
+            // Move Entities and Check Collisions
+            viruses.forEach((v, index) => {
+                v.x -= gameSpeed;
+                // Collision check
+                let dx = player.x - v.x;
+                let dy = player.y - v.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance < player.radius + v.radius) {
+                    // Hit! Game Over
+                    marioPlaying = false;
+                    addPoints(marioCollected * 10);
+                    showCustomAlert("Simulación Concluida", `Tu glóbulo blanco luchó valientemente contra la infección. ¡Recuperaste ${marioCollected} moléculas de oxígeno (+${marioCollected * 10} Bio-puntos)!`, "🩹");
+                    document.getElementById('mario-start-screen').style.display = 'flex';
+                }
+                // Cleanup offscreen
+                if (v.x < -50) viruses.splice(index, 1);
+            });
+
+            nutrients.forEach((n, index) => {
+                n.x -= gameSpeed;
+                // Collision check
+                let dx = player.x - n.x;
+                let dy = player.y - n.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance < player.radius + n.radius && !n.collected) {
+                    n.collected = true;
+                    marioCollected++;
+                    marioScore += 100;
+                    nutrients.splice(index, 1);
+                    updateMarioScores();
+                }
+                if (n.x < -50) nutrients.splice(index, 1);
+            });
+
+            // Increase score slowly over time
+            marioScore += 0.15;
+            updateMarioScores();
+            gameSpeed += 0.001; // Sube dificultad lentamente
+
+            // DRAWING SECTION
+            ctxMario.clearRect(0, 0, canvasMario.width, canvasMario.height);
+
+            // Draw Background Grids (Futuristic theme)
+            ctxMario.strokeStyle = '#1e293b';
+            ctxMario.lineWidth = 1;
+            for (let i = 0; i < canvasMario.width; i += 40) {
+                ctxMario.beginPath();
+                ctxMario.moveTo(i - (Math.floor(marioScore) % 40), 0);
+                ctxMario.lineTo(i - (Math.floor(marioScore) % 40), canvasMario.height);
+                ctxMario.stroke();
+            }
+
+            // Draw Ground/Membrane
+            ctxMario.fillStyle = '#312e81';
+            ctxMario.fillRect(0, groundY + player.radius, canvasMario.width, canvasMario.height - groundY);
+            ctxMario.strokeStyle = '#6366f1';
+            ctxMario.lineWidth = 4;
+            ctxMario.beginPath();
+            ctxMario.moveTo(0, groundY + player.radius);
+            ctxMario.lineTo(canvasMario.width, groundY + player.radius);
+            ctxMario.stroke();
+
+            // Draw Player (Glóbulo Blanco / Linfocito - Célula protectora)
+            const currentRadius = player.radius + Math.sin(player.pulse) * 1.5;
+            ctxMario.shadowBlur = 15;
+            ctxMario.shadowColor = '#818cf8';
+            ctxMario.fillStyle = '#e0e7ff';
+            ctxMario.beginPath();
+            ctxMario.arc(player.x, player.y, currentRadius, 0, Math.PI * 2);
+            ctxMario.fill();
+            ctxMario.strokeStyle = '#818cf8';
+            ctxMario.lineWidth = 3;
+            ctxMario.stroke();
+
+            // Nucleus of the white blood cell
+            ctxMario.shadowBlur = 0;
+            ctxMario.fillStyle = '#c7d2fe';
+            ctxMario.beginPath();
+            ctxMario.arc(player.x - 3, player.y - 3, currentRadius * 0.5, 0, Math.PI * 2);
+            ctxMario.fill();
+
+            // Draw Pathogens (Viruses with tentacles/spikes)
+            viruses.forEach(v => {
+                ctxMario.shadowBlur = 12;
+                ctxMario.shadowColor = '#f43f5e';
+                ctxMario.fillStyle = '#fda4af';
+                ctxMario.strokeStyle = '#f43f5e';
+                ctxMario.lineWidth = 2.5;
+
+                // Center core
+                ctxMario.beginPath();
+                ctxMario.arc(v.x, v.y, v.radius, 0, Math.PI * 2);
+                ctxMario.fill();
+                ctxMario.stroke();
+
+                // Corona-spikes
+                const spikes = 8;
+                for (let k = 0; k < spikes; k++) {
+                    const angle = (k * Math.PI * 2) / spikes + (marioScore * 0.05);
+                    const sx = v.x + Math.cos(angle) * (v.radius + 6);
+                    const sy = v.y + Math.sin(angle) * (v.radius + 6);
+                    ctxMario.beginPath();
+                    ctxMario.moveTo(v.x, v.y);
+                    ctxMario.lineTo(sx, sy);
+                    ctxMario.stroke();
+                    // Corona tip ball
+                    ctxMario.beginPath();
+                    ctxMario.arc(sx, sy, 3, 0, Math.PI * 2);
+                    ctxMario.fill();
+                }
+            });
+
+            // Draw Nutrients (Oxygen Molecular Nodes)
+            nutrients.forEach(n => {
+                ctxMario.shadowBlur = 15;
+                ctxMario.shadowColor = '#10b981';
+                ctxMario.fillStyle = '#059669';
+                ctxMario.beginPath();
+                ctxMario.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+                ctxMario.fill();
+                
+                // Outer glow ring
+                ctxMario.strokeStyle = '#34d399';
+                ctxMario.lineWidth = 2;
+                ctxMario.beginPath();
+                ctxMario.arc(n.x, n.y, n.radius + Math.sin(player.pulse * 2) * 3, 0, Math.PI * 2);
+                ctxMario.stroke();
+            });
+
+            marioAnimationId = requestAnimationFrame(gameLoopMario);
+        }
+
+
+        // ==========================================================
+        // GAME 2: FAGOCITOSIS (SNAKE)
+        // ==========================================================
+        const canvasSnake = document.getElementById('canvas-snake');
+        const ctxSnake = canvasSnake.getContext('2d');
+        const gridUnit = 20;
+        let snakePlaying = false;
+        let snakeScore = 0;
+        let snakeDirection = 'right';
+        let snakeNextDirection = 'right';
+        let amebaBody = [];
+        let nutrientFood = {};
+        let toxinObstacle = {};
+        let snakeSpeed = 150; // ms
+        let snakeTimeoutId;
+
+        function startSnakeGame() {
+            document.getElementById('snake-start-screen').style.display = 'none';
+            snakePlaying = true;
+            snakeScore = 0;
+            snakeDirection = 'right';
+            snakeNextDirection = 'right';
+            
+            // Initial Ameba segment array
+            amebaBody = [
+                {x: 6 * gridUnit, y: 10 * gridUnit},
+                {x: 5 * gridUnit, y: 10 * gridUnit},
+                {x: 4 * gridUnit, y: 10 * gridUnit}
+            ];
+
+            spawnSnakeFood();
+            spawnSnakeToxin();
+            updateSnakeScores();
+            
+            if (snakeTimeoutId) clearTimeout(snakeTimeoutId);
+            gameLoopSnake();
+        }
+
+        // Control handlers
+        window.addEventListener('keydown', (e) => {
+            if (!snakePlaying) return;
+            pressSnakeKey(e.key);
+        });
+
+        function pressSnakeKey(key) {
+            if (key === 'ArrowUp' && snakeDirection !== 'down') snakeNextDirection = 'up';
+            if (key === 'ArrowDown' && snakeDirection !== 'up') snakeNextDirection = 'down';
+            if (key === 'ArrowLeft' && snakeDirection !== 'right') snakeNextDirection = 'left';
+            if (key === 'ArrowRight' && snakeDirection !== 'left') snakeNextDirection = 'right';
+        }
+
+        function spawnSnakeFood() {
+            // Food is a beneficial Lactobacillus bacteria
+            nutrientFood = {
+                x: Math.floor(Math.random() * (canvasSnake.width / gridUnit)) * gridUnit,
+                y: Math.floor(Math.random() * (canvasSnake.height / gridUnit)) * gridUnit
+            };
+            // Prevent spawning on body
+            amebaBody.forEach(part => {
+                if (part.x === nutrientFood.x && part.y === nutrientFood.y) spawnSnakeFood();
+            });
+        }
+
+        function spawnSnakeToxin() {
+            toxinObstacle = {
+                x: Math.floor(Math.random() * (canvasSnake.width / gridUnit)) * gridUnit,
+                y: Math.floor(Math.random() * (canvasSnake.height / gridUnit)) * gridUnit
+            };
+            // Prevent spawning on body or food
+            if ((toxinObstacle.x === nutrientFood.x && toxinObstacle.y === nutrientFood.y)) {
+                spawnSnakeToxin();
+            }
+            amebaBody.forEach(part => {
+                if (part.x === toxinObstacle.x && part.y === toxinObstacle.y) spawnSnakeToxin();
+            });
+        }
+
+        function updateSnakeScores() {
+            document.getElementById('snake-score').innerText = snakeScore;
+            document.getElementById('snake-length').innerText = amebaBody.length;
+        }
+
+        function gameLoopSnake() {
+            if (!snakePlaying) return;
+
+            snakeDirection = snakeNextDirection;
+            let head = { ...amebaBody[0] };
+
+            // Direction shifts
+            if (snakeDirection === 'up') head.y -= gridUnit;
+            if (snakeDirection === 'down') head.y += gridUnit;
+            if (snakeDirection === 'left') head.x -= gridUnit;
+            if (snakeDirection === 'right') head.x += gridUnit;
+
+            // Border crossing wrap-around logic
+            if (head.x < 0) head.x = canvasSnake.width - gridUnit;
+            if (head.x >= canvasSnake.width) head.x = 0;
+            if (head.y < 0) head.y = canvasSnake.height - gridUnit;
+            if (head.y >= canvasSnake.height) head.y = 0;
+
+            // Self-collision (Biting pseudópodos)
+            for (let i = 1; i < amebaBody.length; i++) {
+                if (head.x === amebaBody[i].x && head.y === amebaBody[i].y) {
+                    gameOverSnake("¡La ameba se enredó con sus propios pseudópodos de membrana!");
+                    return;
+                }
+            }
+
+            // Toxin Collision (Pathogenic substance)
+            if (head.x === toxinObstacle.x && head.y === toxinObstacle.y) {
+                gameOverSnake("La ameba fagocitó una toxina nociva para su citoplasma.");
+                return;
+            }
+
+            // Insert new head for movement
+            amebaBody.unshift(head);
+
+            // Food collision (Fagocitosis)
+            if (head.x === nutrientFood.x && head.y === nutrientFood.y) {
+                snakeScore += 150;
+                updateSnakeScores();
+                spawnSnakeFood();
+                // Respawn toxin at new place occasionally
+                if (Math.random() > 0.4) spawnSnakeToxin();
+            } else {
+                // Remove tail if didn't eat
+                amebaBody.pop();
+            }
+
+            // DRAW SCREEN
+            ctxSnake.clearRect(0, 0, canvasSnake.width, canvasSnake.height);
+
+            // Drawing grid background
+            ctxSnake.strokeStyle = '#1e293b';
+            ctxSnake.lineWidth = 0.5;
+            for (let g = 0; g <= canvasSnake.width; g += gridUnit) {
+                ctxSnake.beginPath();
+                ctxSnake.moveTo(g, 0);
+                ctxSnake.lineTo(g, canvasSnake.height);
+                ctxSnake.stroke();
+                ctxSnake.beginPath();
+                ctxSnake.moveTo(0, g);
+                ctxSnake.lineTo(canvasSnake.width, g);
+                ctxSnake.stroke();
+            }
+
+            // Draw Ameba Body (Snake segments represented as flowing organic blobs)
+            amebaBody.forEach((part, index) => {
+                ctxSnake.shadowBlur = index === 0 ? 12 : 5;
+                ctxSnake.shadowColor = '#06b6d4';
+                
+                // Organic variation
+                let isHead = index === 0;
+                ctxSnake.fillStyle = isHead ? '#22d3ee' : 'rgba(34, 211, 238, 0.4)';
+                ctxSnake.strokeStyle = '#0891b2';
+                ctxSnake.lineWidth = 2;
+
+                ctxSnake.beginPath();
+                // Draw irregular circles simulating pseudópodos
+                let r = isHead ? (gridUnit / 2) + 2 : (gridUnit / 2) - 1;
+                ctxSnake.arc(part.x + gridUnit/2, part.y + gridUnit/2, r, 0, Math.PI * 2);
+                ctxSnake.fill();
+                ctxSnake.stroke();
+
+                // Draw Ameba organelles inside the head
+                if (isHead) {
+                    ctxSnake.shadowBlur = 0;
+                    ctxSnake.fillStyle = '#083344'; // Nucleolus
+                    ctxSnake.beginPath();
+                    ctxSnake.arc(part.x + gridUnit/2 - 2, part.y + gridUnit/2 - 2, 3, 0, Math.PI * 2);
+                    ctxSnake.fill();
+                }
+            });
+
+            // Draw beneficial Food (Lactobacillus bacterium - elongated capsule)
+            ctxSnake.shadowBlur = 15;
+            ctxSnake.shadowColor = '#10b981';
+            ctxSnake.fillStyle = '#a7f3d0';
+            ctxSnake.strokeStyle = '#10b981';
+            ctxSnake.lineWidth = 2;
+            
+            // Draw capsule
+            let fX = nutrientFood.x + gridUnit/2;
+            let fY = nutrientFood.y + gridUnit/2;
+            ctxSnake.beginPath();
+            ctxSnake.ellipse(fX, fY, gridUnit/2 - 3, gridUnit/3 - 1, 45 * Math.PI/180, 0, Math.PI * 2);
+            ctxSnake.fill();
+            ctxSnake.stroke();
+
+            // Draw Toxin (Spiky acid bubble)
+            ctxSnake.shadowBlur = 15;
+            ctxSnake.shadowColor = '#f43f5e';
+            ctxSnake.fillStyle = '#f43f5e';
+            let tX = toxinObstacle.x + gridUnit/2;
+            let tY = toxinObstacle.y + gridUnit/2;
+            ctxSnake.beginPath();
+            ctxSnake.arc(tX, tY, gridUnit/3, 0, Math.PI * 2);
+            ctxSnake.fill();
+
+            snakeTimeoutId = setTimeout(gameLoopSnake, snakeSpeed);
+        }
+
+        function gameOverSnake(reason) {
+            snakePlaying = false;
+            let pointsEarned = Math.floor(snakeScore / 2);
+            addPoints(pointsEarned);
+            showCustomAlert("Fin de Fagocitosis", `${reason} Lograste una asimilación total de ${amebaBody.length} niveles celulares. ¡Ganas +${pointsEarned} Bio-puntos!`, "🦠");
+            document.getElementById('snake-start-screen').style.display = 'flex';
+        }
+
+
+        // ==========================================================
+        // GAME 3: BIO-DEFENSA (SHOOTER)
+        // ==========================================================
+        const canvasShooter = document.getElementById('canvas-shooter');
+        const ctxShooter = canvasShooter.getContext('2d');
+        let shooterPlaying = false;
+        let shooterScore = 0;
+        let shooterKills = 0;
+        let shooterAnimationId;
+
+        let antibody = {
+            x: 300,
+            y: 350,
+            width: 40,
+            height: 40,
+            speed: 7
+        };
+
+        let bullets = [];
+        let pathogens = [];
+        let shooterTimer = 0;
+
+        function startShooterGame() {
+            document.getElementById('shooter-start-screen').style.display = 'none';
+            shooterPlaying = true;
+            shooterScore = 0;
+            shooterKills = 0;
+            bullets = [];
+            pathogens = [];
+            antibody.x = canvasShooter.width / 2;
+            updateShooterScores();
+
+            if (shooterAnimationId) cancelAnimationFrame(shooterAnimationId);
+            gameLoopShooter();
+        }
+
+        // Touch and mouse movement trackers
+        let activeKeys = {};
+        window.addEventListener('keydown', (e) => {
+            if (!shooterPlaying) return;
+            activeKeys[e.code] = true;
+        });
+        window.addEventListener('keyup', (e) => {
+            if (!shooterPlaying) return;
+            activeKeys[e.code] = false;
+        });
+
+        // Touch/Mouse move directly for better responsiveness
+        canvasShooter.addEventListener('mousemove', (e) => {
+            if (!shooterPlaying) return;
+            const rect = canvasShooter.getBoundingClientRect();
+            const root = document.documentElement;
+            const mouseX = e.clientX - rect.left - root.scrollLeft;
+            antibody.x = mouseX;
+            // Prevent going off bounds
+            if (antibody.x < 20) antibody.x = 20;
+            if (antibody.x > canvasShooter.width - 20) antibody.x = canvasShooter.width - 20;
+        });
+
+        canvasShooter.addEventListener('touchmove', (e) => {
+            if (!shooterPlaying) return;
+            e.preventDefault();
+            const rect = canvasShooter.getBoundingClientRect();
+            const touch = e.touches[0];
+            const touchX = touch.clientX - rect.left;
+            antibody.x = touchX;
+            if (antibody.x < 20) antibody.x = 20;
+            if (antibody.x > canvasShooter.width - 20) antibody.x = canvasShooter.width - 20;
+        }, { passive: false });
+
+        function updateShooterScores() {
+            document.getElementById('shooter-score').innerText = shooterScore;
+            document.getElementById('shooter-kills').innerText = shooterKills;
+        }
+
+        function gameLoopShooter() {
+            if (!shooterPlaying) return;
+
+            // Handle keyboard control fallback
+            if (activeKeys['ArrowLeft'] || activeKeys['KeyA']) {
+                antibody.x -= antibody.speed;
+            }
+            if (activeKeys['ArrowRight'] || activeKeys['KeyD']) {
+                antibody.x += antibody.speed;
+            }
+            if (antibody.x < 20) antibody.x = 20;
+            if (antibody.x > canvasShooter.width - 20) antibody.x = canvasShooter.width - 20;
+
+            // Generate bullets automatically
+            shooterTimer++;
+            if (shooterTimer % 18 === 0) {
+                bullets.push({
+                    x: antibody.x,
+                    y: antibody.y - 10,
+                    vy: -6,
+                    radius: 4
+                });
+            }
+
+            // Spawn pathogenic virus drops
+            if (shooterTimer % 45 === 0) {
+                pathogens.push({
+                    x: Math.random() * (canvasShooter.width - 40) + 20,
+                    y: -20,
+                    vy: 1.5 + Math.random() * 2,
+                    radius: 15,
+                    integrity: 1
+                });
+            }
+
+            // Move Bullets
+            bullets.forEach((b, bIdx) => {
+                b.y += b.vy;
+                if (b.y < -10) bullets.splice(bIdx, 1);
+            });
+
+            // Move Pathogens
+            pathogens.forEach((p, pIdx) => {
+                p.y += p.vy;
+
+                // Check collision with Antibody (player)
+                let dx = antibody.x - p.x;
+                let dy = antibody.y - p.y;
+                let dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < p.radius + 15) {
+                    // Critical hit: Game Over
+                    gameOverShooter("La barrera de defensa colapsó ante el virus.");
+                    return;
+                }
+
+                // Check out of bounds (reached bottom target tissues)
+                if (p.y > canvasShooter.height + 20) {
+                    pathogens.splice(pIdx, 1);
+                    // Deduct life points / score
+                    shooterScore = Math.max(0, shooterScore - 50);
+                    updateShooterScores();
+                }
+
+                // Check Bullet Collisions
+                bullets.forEach((b, bIdx) => {
+                    let bDx = b.x - p.x;
+                    let bDy = b.y - p.y;
+                    let bDist = Math.sqrt(bDx * bDx + bDy * bDy);
+                    if (bDist < p.radius + b.radius) {
+                        // Impact!
+                        bullets.splice(bIdx, 1);
+                        p.integrity -= 0.5; // Two hits to kill
+                        if (p.integrity <= 0) {
+                            pathogens.splice(pIdx, 1);
+                            shooterKills++;
+                            shooterScore += 100;
+                            updateShooterScores();
+                        }
+                    }
+                });
+            });
+
+            // RENDERING SCREEN
+            ctxShooter.clearRect(0, 0, canvasShooter.width, canvasShooter.height);
+
+            // Tech space cyberlines background
+            ctxShooter.strokeStyle = 'rgba(99, 102, 241, 0.05)';
+            ctxShooter.lineWidth = 1;
+            for (let x = 0; x < canvasShooter.width; x += 50) {
+                ctxShooter.beginPath();
+                ctxShooter.moveTo(x, 0);
+                ctxShooter.lineTo(x, canvasShooter.height);
+                ctxShooter.stroke();
+            }
+
+            // Draw Y-Anticuerpo (Sleek minimalist tech rendering of Antibody)
+            ctxShooter.shadowBlur = 15;
+            ctxShooter.shadowColor = '#a855f7';
+            ctxShooter.strokeStyle = '#c084fc';
+            ctxShooter.lineWidth = 5;
+            ctxShooter.lineCap = 'round';
+
+            let ax = antibody.x;
+            let ay = antibody.y;
+
+            ctxShooter.beginPath();
+            // Main stem
+            ctxShooter.moveTo(ax, ay + 15);
+            ctxShooter.lineTo(ax, ay);
+            // Left fork branch
+            ctxShooter.lineTo(ax - 14, ay - 14);
+            ctxShooter.moveTo(ax, ay);
+            // Right fork branch
+            ctxShooter.lineTo(ax + 14, ay - 14);
+            ctxShooter.stroke();
+
+            // Draw antibody bonding domains (active sites at top tips)
+            ctxShooter.fillStyle = '#e9d5ff';
+            ctxShooter.beginPath();
+            ctxShooter.arc(ax - 14, ay - 14, 3, 0, Math.PI * 2);
+            ctxShooter.arc(ax + 14, ay - 14, 3, 0, Math.PI * 2);
+            ctxShooter.fill();
+
+            // Draw Lasers (Bio-proteins)
+            bullets.forEach(b => {
+                ctxShooter.shadowBlur = 10;
+                ctxShooter.shadowColor = '#38bdf8';
+                ctxShooter.fillStyle = '#38bdf8';
+                ctxShooter.beginPath();
+                ctxShooter.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+                ctxShooter.fill();
+            });
+
+            // Draw Enemy Virus pathogens
+            pathogens.forEach(p => {
+                ctxShooter.shadowBlur = 12;
+                ctxShooter.shadowColor = '#f43f5e';
+                ctxShooter.fillStyle = p.integrity < 1 ? '#e11d48' : '#fda4af';
+                ctxShooter.strokeStyle = '#be123c';
+                ctxShooter.lineWidth = 2.5;
+
+                ctxShooter.beginPath();
+                ctxShooter.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctxShooter.fill();
+                ctxShooter.stroke();
+
+                // Spikes of capsid
+                const spikes = 6;
+                for (let k = 0; k < spikes; k++) {
+                    const angle = (k * Math.PI * 2) / spikes + (shooterTimer * 0.02);
+                    const sx = p.x + Math.cos(angle) * (p.radius + 6);
+                    const sy = p.y + Math.sin(angle) * (p.radius + 6);
+                    ctxShooter.beginPath();
+                    ctxShooter.moveTo(p.x, p.y);
+                    ctxShooter.lineTo(sx, sy);
+                    ctxShooter.stroke();
+                }
+            });
+
+            shooterAnimationId = requestAnimationFrame(gameLoopShooter);
+        }
+
+        function gameOverShooter(reason) {
+            shooterPlaying = false;
+            let pointsEarned = Math.floor(shooterScore / 2);
+            addPoints(pointsEarned);
+            showCustomAlert("Barrera Inmune Superada", `${reason} Lograste defender la célula de un total de ${shooterKills} partículas víricas. ¡Ganas +${pointsEarned} Bio-puntos!`, "🛡️");
+            document.getElementById('shooter-start-screen').style.display = 'flex';
+        }
+
+
+        // ==========================================================
+        // MODULE 4: LABORATORIO DE DESAFÍOS (QUIZ & MATCH GAME)
+        // ==========================================================
+
+        // 1. TÉRMINOS PAREADOS DATA
+        const rawMatchData = [
+            { id: 1, concept: "Penicilina", definition: "Antibiótico descubierto a partir de un hongo unicelular." },
+            { id: 2, concept: "Lactobacillus", definition: "Bacteria beneficiosa usada para fermentar la leche en yogur." },
+            { id: 3, concept: "Virus", definition: "Agente infeccioso sin estructura celular que requiere infectar para replicarse." },
+            { id: 4, concept: "Levadura", definition: "Hongo unicelular fundamental para el esponjado del pan." },
+            { id: 5, concept: "Bacteria", definition: "Organismo procarionte simple que carece de núcleo celular." }
+        ];
+
+        let selectedLeftId = null;
+        let selectedRightId = null;
+        let matchedPairs = []; // Stores IDs of matched items
+
+        function initMatchGame() {
+            const leftCol = document.getElementById('match-col-left');
+            const rightCol = document.getElementById('match-col-right');
+
+            leftCol.innerHTML = '';
+            rightCol.innerHTML = '';
+
+            // Copy and shuffle lists separately
+            let leftItems = [...rawMatchData];
+            let rightItems = [...rawMatchData];
+
+            // Simple fisher-yates shuffle
+            leftItems.sort(() => Math.random() - 0.5);
+            rightItems.sort(() => Math.random() - 0.5);
+
+            // Render Left Column (Concepts)
+            leftItems.forEach(item => {
+                const btn = document.createElement('button');
+                btn.id = `match-left-${item.id}`;
+                btn.className = "w-full text-left p-3 rounded-xl border border-slate-700 bg-slate-900/60 text-xs font-semibold hover:border-indigo-500/50 transition duration-300";
+                btn.innerText = item.concept;
+                btn.onclick = () => selectLeft(item.id);
+                leftCol.appendChild(btn);
+            });
+
+            // Render Right Column (Definitions)
+            rightItems.forEach(item => {
+                const btn = document.createElement('button');
+                btn.id = `match-right-${item.id}`;
+                btn.className = "w-full text-left p-3 rounded-xl border border-slate-700 bg-slate-900/60 text-[11px] leading-relaxed text-slate-300 hover:border-indigo-500/50 transition duration-300 h-full flex items-center";
+                btn.innerText = item.definition;
+                btn.onclick = () => selectRight(item.id);
+                rightCol.appendChild(btn);
+            });
+
+            updateMatchStatus("Haz click en un concepto y su definición.");
+        }
+
+        function selectLeft(id) {
+            if (matchedPairs.includes(id)) return;
+            
+            // Remove previous active outline
+            if (selectedLeftId) {
+                document.getElementById(`match-left-${selectedLeftId}`).classList.remove('border-indigo-500', 'bg-indigo-950/40');
+            }
+            
+            selectedLeftId = id;
+            document.getElementById(`match-left-${id}`).classList.add('border-indigo-500', 'bg-indigo-950/40');
+            checkMatchAttempt();
+        }
+
+        function selectRight(id) {
+            if (matchedPairs.includes(id)) return;
+
+            if (selectedRightId) {
+                document.getElementById(`match-right-${selectedRightId}`).classList.remove('border-indigo-500', 'bg-indigo-950/40');
+            }
+
+            selectedRightId = id;
+            document.getElementById(`match-right-${id}`).classList.add('border-indigo-500', 'bg-indigo-950/40');
+            checkMatchAttempt();
+        }
+
+        function checkMatchAttempt() {
+            if (selectedLeftId && selectedRightId) {
+                if (selectedLeftId === selectedRightId) {
+                    // Match Success!
+                    let matchedId = selectedLeftId;
+                    matchedPairs.push(matchedId);
+
+                    const leftEl = document.getElementById(`match-left-${matchedId}`);
+                    const rightEl = document.getElementById(`match-right-${matchedId}`);
+
+                    // Green glow styling for matched
+                    leftEl.className = "w-full text-left p-3 rounded-xl border border-emerald-500 bg-emerald-950/30 text-xs font-semibold text-emerald-400 cursor-not-allowed";
+                    rightEl.className = "w-full text-left p-3 rounded-xl border border-emerald-500 bg-emerald-950/30 text-[11px] leading-relaxed text-emerald-400 cursor-not-allowed h-full flex items-center";
+
+                    addPoints(100);
+                    updateMatchStatus("¡Par correcto! +100 Bio-puntos", "emerald");
+
+                    // Check win
+                    if (matchedPairs.length === rawMatchData.length) {
+                        showCustomAlert("¡Laboratorio de Términos Completado!", "Asociaste correctamente todos los microorganismos científicos con sus descripciones curriculares esenciales. ¡Excelente memoria científica!", "🏅");
+                    }
+                } else {
+                    // Match Failed
+                    let wrongLeft = selectedLeftId;
+                    let wrongRight = selectedRightId;
+
+                    const leftEl = document.getElementById(`match-left-${wrongLeft}`);
+                    const rightEl = document.getElementById(`match-right-${wrongRight}`);
+
+                    leftEl.classList.add('border-rose-500', 'bg-rose-950/30');
+                    rightEl.classList.add('border-rose-500', 'bg-rose-950/30');
+
+                    updateMatchStatus("Combinación incorrecta. Inténtalo de nuevo.", "rose");
+
+                    setTimeout(() => {
+                        leftEl.classList.remove('border-rose-500', 'bg-rose-950/30', 'border-indigo-500', 'bg-indigo-950/40');
+                        rightEl.classList.remove('border-rose-500', 'bg-rose-950/30', 'border-indigo-500', 'bg-indigo-950/40');
+                    }, 800);
+                }
+
+                // Reset temporary selection
+                selectedLeftId = null;
+                selectedRightId = null;
+            }
+        }
+
+        function updateMatchStatus(text, color = "slate") {
+            const msg = document.getElementById('match-status-msg');
+            msg.innerText = text;
+            if (color === "emerald") {
+                msg.className = "text-xs font-semibold text-emerald-400";
+            } else if (color === "rose") {
+                msg.className = "text-xs font-semibold text-rose-400 animate-pulse";
+            } else {
+                msg.className = "text-xs font-semibold text-slate-400";
+            }
+        }
+
+        function resetMatchGame() {
+            selectedLeftId = null;
+            selectedRightId = null;
+            matchedPairs = [];
+            initMatchGame();
+        }
+
+
+        // 2. TRIVIA QUIZ DATA
+        const quizQuestions = [
+            {
+                question: "¿Cuál de los siguientes microorganismos NO posee una estructura celular propia y obligatoriamente requiere invadir otra célula para multiplicarse?",
+                options: [
+                    { text: "La bacteria Lactobacillus.", correct: false },
+                    { text: "El virus de la Influenza.", correct: true },
+                    { text: "La levadura del pan.", correct: false },
+                    { text: "La ameba de agua dulce.", correct: false }
+                ],
+                explanation: "¡Exacto! Los virus no tienen orgánulos ni pared celular; se consideran material genético rodeado de proteínas que secuestran la maquinaria de otra célula para replicarse."
+            },
+            {
+                question: "En la elaboración de pizzas y pan, ¿qué microorganismo agregamos a la masa para que esta crezca y se vuelva esponjosa mediante la fermentación?",
+                options: [
+                    { text: "Bacterias lácticas.", correct: false },
+                    { text: "Hongos pluricelulares de moho.", correct: false },
+                    { text: "Levaduras (hongos unicelulares).", correct: true },
+                    { text: "Microalgas fotosintéticas.", correct: false }
+                ],
+                explanation: "¡Correcto! Las levaduras consumen los azúcares de la harina y producen gas de dióxido de carbono ($CO_2$), atrapando burbujas en la masa para hacerla suave."
+            },
+            {
+                question: "Si tu médico te receta un antibiótico específico, ¿contra qué tipo de microorganismo invasor está diseñado para combatir eficazmente?",
+                options: [
+                    { text: "Bacterias nocivas.", correct: true },
+                    { text: "Virus respiratorios.", correct: false },
+                    { text: "Toxinas de picaduras.", correct: false },
+                    { text: "Todos los microbios por igual.", correct: false }
+                ],
+                explanation: "¡Excelente! Los antibióticos solo destruyen o impiden el crecimiento de bacterias. No tienen ningún efecto sobre los virus (los resfriados virales no se curan con antibióticos)."
+            },
+            {
+                question: "La penicilina es un famoso medicamento antibiótico que ha salvado millones de vidas. ¿De dónde se extrajo por primera vez?",
+                options: [
+                    { text: "De un cultivo sintético de silicio tecnológico.", correct: false },
+                    { text: "De un hongo unicelular u moho llamado Penicillium.", correct: true },
+                    { text: "De las raíces de una planta desértica.", correct: false },
+                    { text: "De la saliva purificada de un mamífero.", correct: false }
+                ],
+                explanation: "¡Muy bien! Alexander Fleming descubrió accidentalmente en 1928 que el moho Penicillium producía una sustancia química natural que destruía a las bacterias vecinas."
+            },
+            {
+                question: "¿Qué característica de organización diferencia a una bacteria de un protozoo o ameba?",
+                options: [
+                    { text: "La bacteria es pluricelular y el protozoo es unicelular.", correct: false },
+                    { text: "La bacteria posee núcleo definido y el protozoo no.", correct: false },
+                    { text: "La bacteria es un organismo procarionte (sin núcleo delimitado).", correct: true },
+                    { text: "La bacteria realiza fotosíntesis clorofílica obligatoria.", correct: false }
+                ],
+                explanation: "¡Perfecto! Las bacterias son células procariontes muy sencillas con su material genético libre y esparcido en el citoplasma, a diferencia de los eucariontes (amebas, hongos, plantas)."
+            }
+        ];
+
+        let currentQuestionIdx = 0;
+        let quizAccumulatedScore = 0;
+        let quizAnswered = false;
+
+        function loadQuizQuestion() {
+            quizAnswered = false;
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            
+            // Progress Update
+            document.getElementById('quiz-progress').innerText = `Pregunta ${currentQuestionIdx + 1} de ${quizQuestions.length}`;
+
+            const q = quizQuestions[currentQuestionIdx];
+            document.getElementById('quiz-question-text').innerHTML = q.question;
+
+            // Render Options
+            const container = document.getElementById('quiz-options-container');
+            container.innerHTML = '';
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "quiz-opt-btn w-full text-left p-3 rounded-xl border border-slate-800 bg-slate-900/40 hover:bg-slate-800/60 hover:border-slate-700 text-xs font-medium transition duration-300 flex items-center gap-3";
+                btn.innerHTML = `<span class="w-6 h-6 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px] font-bold text-slate-400">${String.fromCharCode(65 + index)}</span> <span>${opt.text}</span>`;
+                btn.onclick = () => selectQuizOption(index);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectQuizOption(optIdx) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const q = quizQuestions[currentQuestionIdx];
+            const isCorrect = q.options[optIdx].correct;
+            
+            // Update local options visually
+            const optionButtons = document.querySelectorAll('.quiz-opt-btn');
+            optionButtons.forEach((btn, index) => {
+                btn.onclick = null; // Disable clicking
+                btn.classList.remove('hover:bg-slate-800/60', 'hover:border-slate-700');
+                if (q.options[index].correct) {
+                    btn.classList.add('border-emerald-500/80', 'bg-emerald-950/30', 'text-emerald-400');
+                    btn.querySelector('span').className = "w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-[10px] font-bold text-emerald-400";
+                } else if (index === optIdx) {
+                    btn.classList.add('border-rose-500/80', 'bg-rose-950/30', 'text-rose-400');
+                    btn.querySelector('span').className = "w-6 h-6 rounded-full bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-[10px] font-bold text-rose-400";
+                }
+            });
+
+            // Feedback and score dispatch
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.remove('hidden');
+            if (isCorrect) {
+                quizAccumulatedScore += 100;
+                addPoints(100);
+                document.getElementById('quiz-accumulated').innerText = quizAccumulatedScore;
+                feedback.className = "mt-4 p-3 rounded-xl text-xs flex items-start gap-2 bg-emerald-950/40 border border-emerald-500/30 text-emerald-300";
+                feedback.innerHTML = `<span>🎉</span> <div><p class="font-bold">¡Excelente!</p><p class="mt-0.5">${q.explanation}</p></div>`;
+            } else {
+                feedback.className = "mt-4 p-3 rounded-xl text-xs flex items-start gap-2 bg-slate-900 border border-slate-800 text-slate-400";
+                feedback.innerHTML = `<span>🔬 Reto Científico:</span> <div><p class="font-bold">Respuesta incorrecta</p><p class="mt-0.5">${q.explanation}</p></div>`;
+            }
+
+            // Show next button
+            document.getElementById('quiz-next-btn').classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            currentQuestionIdx++;
+            if (currentQuestionIdx < quizQuestions.length) {
+                loadQuizQuestion();
+            } else {
+                // Quiz completed
+                showCustomAlert("¡Evaluación de Microorganismos Finalizada!", `Lograste contestar con precisión científica. Tus puntos acumulados en esta sección son de ${quizAccumulatedScore} de un total de ${quizQuestions.length * 100} puntos posibles.`, "🧪");
+                currentQuestionIdx = 0;
+                quizAccumulatedScore = 0;
+                document.getElementById('quiz-accumulated').innerText = 0;
+                loadQuizQuestion();
+            }
+        }
+
+
+        // INITIAL WINDOW ONLOAD SETUP
+        window.onload = function() {
+            // Replace lucide SVG elements dynamically
+            lucide.createIcons();
+            
+            // Set first interactive screen elements
+            initMatchGame();
+            loadQuizQuestion();
+        }
+    </script>
+</body>
+</html>
